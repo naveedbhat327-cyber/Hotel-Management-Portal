@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Management Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Staff Login View -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark" aria-hidden="true">H</div>
+        <div>
+          <p class="brand-eyebrow">Hospitality Operations Desk</p>
+          <h1>Hotel Management Portal</h1>
+        </div>
+      </div>
+
+      <p class="login-subtitle">
+        Sign in with your staff account to manage bookings, guests, billing, reports, and staff records.
+      </p>
+
+      <form id="login-form" class="stack-form" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Enter username" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+        <div id="login-error" class="inline-alert error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Sign In</button>
+      </form>
+
+      <div class="demo-credentials">
+        <p class="demo-title">Quick Demo Logins</p>
+        <div class="demo-buttons">
+          <button type="button" class="btn btn-outline btn-sm" data-demo-user="admin" data-demo-pass="admin123">
+            Admin (<code>admin</code> / <code>admin123</code>)
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-demo-user="reception" data-demo-pass="hotel123">
+            Reception (<code>reception</code> / <code>hotel123</code>)
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated Application Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark small" aria-hidden="true">H</div>
+        <div>
+          <div class="sidebar-title">Hotel Portal</div>
+          <div class="sidebar-subtitle">Management System</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Menu">
+        <button type="button" class="nav-item active" data-section="dashboard">
+          <span class="nav-icon">◫</span>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-section="employees" id="nav-employees">
+          <span class="nav-icon">👥</span>
+          <span>Employee Details</span>
+          <span class="nav-badge" id="nav-emp-badge">Admin</span>
+        </button>
+        <button type="button" class="nav-item" data-section="customers">
+          <span class="nav-icon">🪪</span>
+          <span>Customer Details</span>
+        </button>
+        <button type="button" class="nav-item" data-section="bookings">
+          <span class="nav-icon">🛏</span>
+          <span>Booking Details</span>
+        </button>
+        <button type="button" class="nav-item" data-section="payments">
+          <span class="nav-icon">🧾</span>
+          <span>Payment Details</span>
+        </button>
+        <button type="button" class="nav-item" data-section="reports">
+          <span class="nav-icon">📊</span>
+          <span>Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-rates">
+        <div class="rates-heading">Tariff &amp; Tax</div>
+        <div class="rate-row"><span>Deluxe</span><strong>Rs 4,000 / night</strong></div>
+        <div class="rate-row"><span>Standard</span><strong>Rs 2,500 / night</strong></div>
+        <div class="rate-row"><span>Economical</span><strong>Rs 1,500 / night</strong></div>
+        <div class="rate-row muted"><span>GST Applied</span><span>12%</span></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <div class="user-meta">
+            <div class="user-name" id="current-username">admin</div>
+            <div class="user-role" id="current-role">admin</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost-light btn-sm btn-block" id="logout-btn">
+          Exit / Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h2 id="page-title">Dashboard</h2>
+            <p id="page-subtitle" class="topbar-subtitle">Hotel overview and quick actions</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="refresh-btn">↻ Refresh</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- 0. DASHBOARD -->
+        <section id="section-dashboard" class="panel-section">
+          <div class="kpi-grid" id="dashboard-kpis"></div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Quick Actions</h3>
+                  <p class="card-sub">Jump directly to common front-desk tasks</p>
+                </div>
+              </div>
+              <div class="quick-actions-grid">
+                <button type="button" class="quick-tile" data-action="quick-customer">
+                  <strong>+ Add Customer</strong>
+                  <span>Register a new guest profile</span>
+                </button>
+                <button type="button" class="quick-tile" data-action="quick-booking">
+                  <strong>+ New Booking</strong>
+                  <span>Reserve a room &amp; check availability</span>
+                </button>
+                <button type="button" class="quick-tile" data-action="quick-payment">
+                  <strong>+ Generate Bill</strong>
+                  <span>Compute charges, 12% GST &amp; invoice</span>
+                </button>
+                <button type="button" class="quick-tile" data-action="quick-reports">
+                  <strong>View Reports</strong>
+                  <span>Occupancy, revenue &amp; guest history</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Rooms Occupied Today</h3>
+                  <p class="card-sub">Active stays checking out after today</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-goto-report="occupied">Full Report</button>
+              </div>
+              <div id="dashboard-occupied-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Recent Bookings</h3>
+                <p class="card-sub">Latest room reservations and billing status</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-goto-section="bookings">View All Bookings</button>
+            </div>
+            <div class="table-wrap" id="dashboard-recent-bookings"></div>
+          </div>
+        </section>
+
+        <!-- 1. EMPLOYEE DETAILS (ADMIN ONLY) -->
+        <section id="section-employees" class="panel-section hidden">
+          <div id="employee-access-denied" class="card empty-state hidden">
+            <h3>Access Denied</h3>
+            <p>Only <strong>admin</strong> staff can view or manage Employee Details.</p>
+          </div>
+
+          <div id="employee-workspace">
+            <div class="card toolbar-card">
+              <div class="toolbar-row">
+                <div class="toolbar-group">
+                  <button type="button" class="btn btn-primary" id="add-employee-btn">+ Add Employee</button>
+                  <button type="button" class="btn btn-outline" id="view-all-employees-btn">View All</button>
+                </div>
+                <div class="toolbar-group">
+                  <form id="find-employee-form" class="inline-lookup">
+                    <input type="text" id="find-employee-id" placeholder="View by Employee ID..." />
+                    <button type="submit" class="btn btn-outline btn-sm">View Selected</button>
+                  </form>
+                  <input type="search" id="employee-search" class="search-input" placeholder="Filter by ID, name, designation..." />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>All Employee Details</h3>
+                  <p class="card-sub" id="employees-count-label">Loading employees...</p>
+                </div>
+              </div>
+              <div class="table-wrap" id="employees-table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CUSTOMER DETAILS -->
+        <section id="section-customers" class="panel-section hidden">
+          <div class="card toolbar-card">
+            <div class="toolbar-row">
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-primary" id="add-customer-btn">+ Add Customer</button>
+                <button type="button" class="btn btn-outline" id="view-all-customers-btn">View All</button>
+              </div>
+              <div class="toolbar-group">
+                <form id="find-customer-form" class="inline-lookup">
+                  <input type="text" id="find-customer-id" placeholder="View by Customer ID..." />
+                  <button type="submit" class="btn btn-outline btn-sm">View Selected</button>
+                </form>
+                <input type="search" id="customer-search" class="search-input" placeholder="Filter by ID, name, mobile, ID No..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>All Customer Details</h3>
+                <p class="card-sub" id="customers-count-label">Loading customers...</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="customers-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 3. BOOKING DETAILS -->
+        <section id="section-bookings" class="panel-section hidden">
+          <div class="card toolbar-card">
+            <div class="toolbar-row">
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-primary" id="add-booking-btn">+ Add Booking</button>
+                <div class="segmented" id="booking-status-filter">
+                  <button type="button" class="seg-btn active" data-status="all">All</button>
+                  <button type="button" class="seg-btn" data-status="unbilled">Unbilled</button>
+                  <button type="button" class="seg-btn" data-status="billed">Billed</button>
+                </div>
+              </div>
+              <div class="toolbar-group">
+                <form id="find-booking-form" class="inline-lookup">
+                  <input type="number" min="1" id="find-booking-id" placeholder="View by Booking ID..." />
+                  <button type="submit" class="btn btn-outline btn-sm">View Selected</button>
+                </form>
+                <input type="search" id="booking-search" class="search-input" placeholder="Filter by Bid, room, guest, type..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>All Booking Details</h3>
+                <p class="card-sub" id="bookings-count-label">Loading bookings...</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="bookings-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 4. PAYMENT DETAILS -->
+        <section id="section-payments" class="panel-section hidden">
+          <div class="card toolbar-card">
+            <div class="toolbar-row">
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-primary" id="add-payment-btn">+ Generate Bill</button>
+                <button type="button" class="btn btn-outline" id="view-all-payments-btn">View All</button>
+              </div>
+              <div class="toolbar-group">
+                <form id="find-invoice-form" class="inline-lookup">
+                  <input type="number" min="1" id="find-invoice-bid" placeholder="Invoice by Booking ID..." />
+                  <button type="submit" class="btn btn-outline btn-sm">Print Invoice</button>
+                </form>
+                <input type="search" id="payment-search" class="search-input" placeholder="Filter by Bid, guest, room, mode..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>All Payment Details</h3>
+                <p class="card-sub" id="payments-count-label">Loading payments...</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="payments-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 5. REPORTS -->
+        <section id="section-reports" class="panel-section hidden">
+          <div class="card toolbar-card">
+            <div class="toolbar-row">
+              <div class="segmented" id="report-tabs">
+                <button type="button" class="seg-btn active" data-report="occupied">1. Rooms Occupied Today</button>
+                <button type="button" class="seg-btn" data-report="revenue">2. Revenue Summary</button>
+                <button type="button" class="seg-btn" data-report="customer">3. Bookings of a Customer</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Report 1 -->
+          <div id="report-panel-occupied" class="card">
+            <div class="card-header">
+              <div>
+                <h3>Rooms Occupied Today</h3>
+                <p class="card-sub" id="report-occupied-date">Checking today's occupancy...</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="reload-occupied-report">↻ Reload</button>
+            </div>
+            <div class="table-wrap" id="report-occupied-table"></div>
+          </div>
+
+          <!-- Report 2 -->
+          <div id="report-panel-revenue" class="hidden">
+            <div class="kpi-grid" id="report-revenue-kpis"></div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Revenue Breakdown by Room Type</h3>
+                  <p class="card-sub">Includes room charges, additional services, and 12% GST</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="reload-revenue-report">↻ Reload</button>
+              </div>
+              <div class="table-wrap" id="report-revenue-table"></div>
+            </div>
+          </div>
+
+          <!-- Report 3 -->
+          <div id="report-panel-customer" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h3>Bookings of a Customer</h3>
+                <p class="card-sub">Select or enter a Customer ID to inspect their booking history</p>
+              </div>
+            </div>
+            <form id="report-customer-form" class="report-lookup-form">
+              <div class="field">
+                <label for="report-customer-select">Choose Customer</label>
+                <select id="report-customer-select">
+                  <option value="">-- Select a customer --</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="report-customer-cid">Or Enter Customer ID</label>
+                <input type="text" id="report-customer-cid" placeholder="e.g. 101" />
+              </div>
+              <button type="submit" class="btn btn-primary">Load Bookings</button>
+            </form>
+            <div id="report-customer-result"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Generic Form / Detail Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal Title</h3>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Printable Invoice Modal -->
+  <div id="invoice-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="invoice-modal-title">
+    <div class="modal-card invoice-modal-card">
+      <div class="modal-header no-print">
+        <h3 id="invoice-modal-title">Hotel Invoice</h3>
+        <button type="button" class="modal-close" id="invoice-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="invoice-sheet" class="invoice-sheet"></div>
+        <div class="modal-actions no-print">
+          <button type="button" class="btn btn-outline" id="invoice-done-btn">Close</button>
+          <button type="button" class="btn btn-primary" id="invoice-print-btn">🖨 Print Invoice</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
